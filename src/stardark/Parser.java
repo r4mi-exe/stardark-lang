@@ -223,13 +223,26 @@ public class Parser {
         return new Stmt.Expression(expr);
     }
 
+    // Parses a block of statements (such as the body of a do block), returns them as a list
+    // stops at closing 'end' and uses it up
+    private List<Stmt> block() {
+        ArrayList<Stmt> block = new ArrayList<Stmt>();
+        while ((!(check(TokenType.END)) && (!isAtEnd()))) {
+            block.add(declaration());
+        }
+        consume(TokenType.END, "Expected 'end' after block.");
+        return block;
+    }
+
     // Returns the correct statement type given the token
     private Stmt statement() {
         if (match(TokenType.PRINT)) {
             return printStatement();
-        } else {
-            return expressionStatement();
         }
+        if (match(TokenType.DO)) {
+            return new Stmt.Block(block());
+        }
+        return expressionStatement();
     }
 
     // Parses variable declaration by obtaining variable name and its initializer, which can be null (ex. var x = 5 OR var x)
